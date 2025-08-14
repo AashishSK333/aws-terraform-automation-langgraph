@@ -41,6 +41,11 @@ class Settings:
         self.anthropic_api_key = get_env_var("ANTHROPIC_API_KEY")
         self.google_api_key = get_env_var("GOOGLE_API_KEY")
         
+        # LangSmith Configuration
+        self.langsmith_tracing = get_env_bool("LANGCHAIN_TRACING_V2", True)
+        self.langsmith_api_key = get_env_var("LANGCHAIN_API_KEY")
+        self.langsmith_project = get_env_var("LANGCHAIN_PROJECT", "A2A-Framework")
+        
         # Quality Gate Configuration
         self.evaluation_threshold = get_env_float("EVALUATION_THRESHOLD", 80.0)
         self.max_retries = get_env_int("MAX_RETRIES", 3)

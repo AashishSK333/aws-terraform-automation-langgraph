@@ -112,6 +112,26 @@ output/terraform/run_YYYYMMDD_HHMMSS/
 - **GPT-4o**: Quality evaluation and scoring
 - **Claude**: Terraform code generation
 
+### 🔍 LangSmith Tracing (Optional)
+
+Enable structured tracing of all workflow nodes:
+
+1. **Set environment variables in `.env`:**
+   ```bash
+   LANGCHAIN_TRACING_V2=true
+   LANGCHAIN_API_KEY=your_langsmith_api_key_here
+   LANGCHAIN_PROJECT=A2A-Framework
+   ```
+
+2. **Run the workflow:**
+   ```bash
+   python main.py examples/sample_diagrams/architecture.png
+   ```
+
+3. **Open the LangSmith UI** to inspect the run traces with detailed node execution, timing, and state transitions.
+
+**Disable tracing** by setting `LANGCHAIN_TRACING_V2=false` or removing `LANGCHAIN_API_KEY`.
+
 ### Directory Structure
 ```
 src/

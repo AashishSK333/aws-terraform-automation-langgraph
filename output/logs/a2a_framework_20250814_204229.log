@@ -1,0 +1,6 @@
+2025-08-14 20:42:29,094 - src.utils.logging_utils - INFO - Logging initialized. Log file: output/logs/a2a_framework_20250814_204229.log
+2025-08-14 20:42:29,094 - src.graph.workflow_graph - INFO - TerraformWorkflowGraph initialized
+2025-08-14 20:42:29,145 - src.graph.workflow_graph - INFO - All agents initialized successfully
+2025-08-14 20:42:29,145 - src.utils.terraform_writer - INFO - Terraform output directory: output/terraform
+2025-08-14 20:42:29,145 - A2A.20250814_204229 - INFO - Session started with ID: 20250814_204229
+2025-08-14 20:42:29,145 - src.graph.workflow_graph - INFO - LangSmith tracing enabled for project: A2A-Framework

@@ -10,6 +10,8 @@ import logging
 import time
 from typing import Dict, Any
 from langgraph.graph import StateGraph, END
+from langsmith.run_helpers import traceable
+from langsmith import trace
 
 from src.graph.state import WorkflowState, WorkflowStatus, QualityScore, AgentType
 from src.agents.gemini_agent import GeminiAgent
@@ -49,8 +51,16 @@ class TerraformWorkflowGraph:
             "gpt4_model": settings.gpt4_model,
             "claude_model": settings.claude_model,
             "max_retries": settings.max_retries,
+            "langsmith_tracing": settings.langsmith_tracing,
+            "langsmith_project": settings.langsmith_project,
         }
         self.orchestration_logger.log_configuration(config_data)
+        
+        # Log LangSmith status
+        if settings.langsmith_tracing and settings.langsmith_api_key:
+            logger.info(f"LangSmith tracing enabled for project: {settings.langsmith_project}")
+        else:
+            logger.info("LangSmith tracing disabled (no API key or tracing disabled)")
     
     def setup_logging(self):
         """Setup logging configuration."""
@@ -118,6 +128,7 @@ class TerraformWorkflowGraph:
         
         return workflow.compile()
     
+    @traceable(name="Parse Image Node")
     async def parse_image_node(self, state: WorkflowState) -> WorkflowState:
         """Step 1: Parse architecture diagram using Gemini agent."""
         start_time = time.time()
@@ -194,6 +205,7 @@ class TerraformWorkflowGraph:
         
         return state
     
+    @traceable(name="Evaluate Parsing Node")
     async def evaluate_parsing_node(self, state: WorkflowState) -> WorkflowState:
         """Step 2: Quality Gate 1 - Evaluate parsing quality using GPT-4o."""
         start_time = time.time()
@@ -294,6 +306,7 @@ class TerraformWorkflowGraph:
         
         return state
     
+    @traceable(name="Generate Terraform Node")
     async def generate_terraform_node(self, state: WorkflowState) -> WorkflowState:
         """Step 3: Generate Terraform code using Claude agent."""
         start_time = time.time()
@@ -386,6 +399,7 @@ class TerraformWorkflowGraph:
         
         return state
     
+    @traceable(name="Evaluate Terraform Node")
     async def evaluate_terraform_node(self, state: WorkflowState) -> WorkflowState:
         """Step 4: Quality Gate 2 - Evaluate Terraform code using GPT-4o."""
         start_time = time.time()
@@ -483,6 +497,7 @@ class TerraformWorkflowGraph:
         
         return state
     
+    @traceable(name="Finalize Output Node")
     async def finalize_output_node(self, state: WorkflowState) -> WorkflowState:
         """Finalize the workflow and generate comprehensive summary."""
         logger.info("Finalizing workflow output")
@@ -583,6 +598,7 @@ class TerraformWorkflowGraph:
         
         return "stop"
     
+    @traceable(name="A2A Workflow Run")
     async def run_workflow(self, image_path: str) -> Dict[str, Any]:
         """Run the complete A2A workflow with comprehensive logging."""
         logger.info(f"Starting A2A workflow for image: {image_path}")

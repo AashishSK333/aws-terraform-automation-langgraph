@@ -1,0 +1,44 @@
+2025-08-14 13:48:57,335 - src.utils.logging_utils - INFO - Logging initialized. Log file: output/logs/a2a_framework_20250814_134857.log
+2025-08-14 13:48:57,335 - a2a.main - INFO - Step 0: Starting A2A Workflow agent execution
+2025-08-14 13:48:57,335 - src.utils.logging_utils - INFO - Logging initialized. Log file: output/logs/a2a_framework_20250814_134857.log
+2025-08-14 13:48:57,335 - src.graph.workflow_graph - INFO - TerraformWorkflowGraph initialized
+2025-08-14 13:48:57,390 - src.graph.workflow_graph - INFO - All agents initialized successfully
+2025-08-14 13:48:57,390 - src.utils.terraform_writer - INFO - Terraform output directory: output/terraform
+2025-08-14 13:48:57,390 - A2A.20250814_134857 - INFO - Session started with ID: 20250814_134857
+2025-08-14 13:48:57,390 - src.graph.workflow_graph - INFO - Starting A2A workflow for image: examples/ArchiAgenticAI3.png
+2025-08-14 13:48:57,397 - A2A.20250814_134857 - INFO - Step 1 (Image Parsing) started with Gemini agent
+2025-08-14 13:48:57,397 - src.graph.workflow_graph - INFO - Starting image parsing with Gemini agent
+2025-08-14 13:48:57,398 - src.agents.base_agent.gemini - INFO - Starting gemini agent execution
+2025-08-14 13:49:35,950 - src.agents.base_agent.gemini - INFO - gemini agent completed in 38.55s
+2025-08-14 13:49:35,953 - A2A.20250814_134857 - INFO - Step 1 completed successfully in 38.55s
+2025-08-14 13:49:35,954 - src.graph.workflow_graph - INFO - Image parsing completed successfully
+2025-08-14 13:49:35,962 - A2A.20250814_134857 - INFO - Step 2 (Model Evaluation 1) started with GPT-4o agent
+2025-08-14 13:49:35,962 - src.graph.workflow_graph - INFO - Starting parsing evaluation with GPT-4o agent
+2025-08-14 13:49:35,962 - src.agents.base_agent.gpt4o - INFO - Starting gpt4o agent execution
+2025-08-14 13:49:43,117 - src.agents.base_agent.gpt4o - INFO - gpt4o agent completed in 7.15s
+2025-08-14 13:49:43,117 - src.graph.workflow_graph - INFO - Setting quality_scores in state. Score: 87.5, Quality score object: QualityScore(score=87.5, feedback="The architecture analysis is comprehensive and well-structured. It identifies key AWS services and maps data flows accurately. However, there is a minor error in the protocol specification ('httpss' instead of 'https'), and the analysis could benefit from including more details on security configurations and redundancy strategies.", passed=True, details={'overall_score': 87.5, 'criteria_scores': {'completeness': 90, 'accuracy': 85, 'relationships': 90, 'technical_details': 85, 'structure': 95}, 'feedback': "The architecture analysis is comprehensive and well-structured. It identifies key AWS services and maps data flows accurately. However, there is a minor error in the protocol specification ('httpss' instead of 'https'), and the analysis could benefit from including more details on security configurations and redundancy strategies.", 'passed': True, 'recommendations': ["Correct the protocol typo from 'httpss' to 'https'.", 'Consider detailing security configurations, such as specific IAM policies or security group rules.', 'Expand on redundancy strategies, such as deploying across multiple availability zones.']})
+2025-08-14 13:49:43,118 - src.graph.workflow_graph - INFO - State updated. Quality scores length: 1
+2025-08-14 13:49:43,119 - A2A.20250814_134857 - INFO - Step 2 completed successfully in 7.16s
+2025-08-14 13:49:43,119 - A2A.20250814_134857 - INFO - Quality score: 87.5% (PASSED)
+2025-08-14 13:49:43,119 - A2A.20250814_134857 - INFO - Quality Gate 1: PASSED (Score: 87.5%, Threshold: 80.0%)
+2025-08-14 13:49:43,119 - src.graph.workflow_graph - INFO - Parsing evaluation completed. Score: 87.5%
+2025-08-14 13:49:43,120 - src.graph.workflow_graph - INFO - Checking if workflow should continue after parsing. Status: WorkflowStatus.RUNNING
+2025-08-14 13:49:43,120 - src.graph.workflow_graph - INFO - Parsing evaluation found: True
+2025-08-14 13:49:43,120 - src.graph.workflow_graph - INFO - Comparing score 87.5 >= threshold 80.0
+2025-08-14 13:49:43,120 - src.graph.workflow_graph - INFO - Quality gate passed - continuing to Terraform generation
+2025-08-14 13:49:43,124 - A2A.20250814_134857 - INFO - Step 3 (Terraform Creation) started with Claude agent
+2025-08-14 13:49:43,124 - src.graph.workflow_graph - INFO - Starting Terraform generation with Claude agent
+2025-08-14 13:49:43,124 - src.agents.base_agent.claude - INFO - Starting claude agent execution
+2025-08-14 13:51:13,029 - src.agents.base_agent.claude - INFO - claude agent completed in 89.90s
+2025-08-14 13:51:13,033 - A2A.20250814_134857 - ERROR - Step 3 failed: Unexpected error in Terraform generation: TerraformWriter.write_terraform_files() missing 1 required positional argument: 'architecture_analysis'
+2025-08-14 13:51:13,033 - src.graph.workflow_graph - ERROR - Unexpected error in Terraform generation: TerraformWriter.write_terraform_files() missing 1 required positional argument: 'architecture_analysis'
+2025-08-14 13:51:13,037 - A2A.20250814_134857 - INFO - Step 4 (Model Evaluation 2) started with GPT-4o agent
+2025-08-14 13:51:13,037 - src.graph.workflow_graph - INFO - Starting Terraform evaluation with GPT-4o agent
+2025-08-14 13:51:13,037 - src.agents.base_agent.gpt4o - INFO - Starting gpt4o agent execution
+2025-08-14 13:51:20,106 - src.agents.base_agent.gpt4o - INFO - gpt4o agent completed in 7.07s
+2025-08-14 13:51:20,108 - A2A.20250814_134857 - INFO - Step 4 completed successfully in 7.07s
+2025-08-14 13:51:20,108 - A2A.20250814_134857 - INFO - Quality score: 87.5% (PASSED)
+2025-08-14 13:51:20,108 - A2A.20250814_134857 - INFO - Quality Gate 2: PASSED (Score: 87.5%, Threshold: 80.0%)
+2025-08-14 13:51:20,108 - src.graph.workflow_graph - INFO - Terraform evaluation completed. Score: 87.5%
+2025-08-14 13:51:20,112 - src.graph.workflow_graph - INFO - A2A workflow completed successfully
+2025-08-14 13:51:20,112 - a2a.main - INFO - Workflow completed with status: failed (Total time: 0.00s)

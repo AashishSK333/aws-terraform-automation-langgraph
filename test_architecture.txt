@@ -1,0 +1,10 @@
+AWS Architecture Diagram
+======================
+
+This is a simple test architecture with:
+- VPC with public and private subnets
+- Application Load Balancer (ALB)
+- EC2 instances in Auto Scaling Group
+- RDS database in private subnet
+- S3 bucket for static assets
+- CloudWatch for monitoring

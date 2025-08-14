@@ -1,0 +1,61 @@
+---
+query: create graph(as langgraph is used) for the workspace
+references:
+  - "File: /.github/copilot-instructions.md"
+generationTime: 2025-08-14T10:23:27.965Z
+---
+stateDiagram-v2
+    direction LR
+
+    [*] --> Init
+    Init : Initialize run\n(main.py)
+    Init --> LoadConfig : read .env & settings.py
+    LoadConfig --> ParseImage
+
+    state "ParseImage\n(GeminiAgent)" as ParseImage
+    ParseImage --> StoreAnalysis : JSON architecture_analysis
+
+    state "StoreAnalysis\n(State update)" as StoreAnalysis
+    StoreAnalysis --> EvalParse
+
+    state "EvalParse\n(GPT4o Gate 1)" as EvalParse
+    EvalParse --> Gate1
+
+    state Gate1 <<choice>>
+    Gate1 --> GenTerraform : score >= threshold
+    Gate1 --> TerminatedParseFail : score < threshold
+
+    state "GenTerraform\n(ClaudeAgent)" as GenTerraform
+    GenTerraform --> StoreTF : write .tf files
+
+    state "StoreTF\n(State + file metadata)" as StoreTF
+    StoreTF --> EvalTF
+
+    state "EvalTF\n(GPT4o Gate 2)" as EvalTF
+    EvalTF --> Gate2
+
+    state Gate2 <<choice>>
+    Gate2 --> Ready : score >= threshold
+    Gate2 --> TerminatedTFFail : score < threshold
+
+    Ready --> [*]
+    TerminatedParseFail --> [*]
+    TerminatedTFFail --> [*]
+
+    note right of StoreAnalysis
+        State holds:
+        - aws_services
+        - data_flow
+        - network_architecture
+        - terraform_requirements
+        - confidence_scores
+    end note
+
+    note right of StoreTF
+        Files:
+        main.tf
+        variables.tf
+        outputs.tf
+        security.tf
+        data.tf
+    end note

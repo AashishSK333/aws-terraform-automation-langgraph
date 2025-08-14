@@ -1,0 +1,142 @@
+{
+  "generated_at": "2025-08-14T14:01:01.116350",
+  "architecture_analysis": {
+    "architecture_analysis": {
+      "aws_services": {
+        "compute": [
+          "AWS Lambda"
+        ],
+        "storage": [
+          "Amazon S3"
+        ],
+        "networking": [
+          "Amazon VPC",
+          "VPC Endpoints"
+        ],
+        "databases": [
+          "Amazon DynamoDB"
+        ],
+        "analytics": [],
+        "security": [
+          "AWS IAM"
+        ],
+        "other": [
+          "Amazon SQS",
+          "Amazon EventBridge"
+        ]
+      },
+      "data_flow": [
+        {
+          "source": "Amazon EventBridge (rag-generation)",
+          "target": "AWS Lambda (data-ingestion-service)",
+          "connection_type": "api",
+          "protocol": "AWS API",
+          "description": "An event from EventBridge triggers the data-ingestion-service Lambda function to start the workflow."
+        },
+        {
+          "source": "AWS Lambda (data-ingestion-service)",
+          "target": "Amazon SQS (new-ingestion-sqs)",
+          "connection_type": "data",
+          "protocol": "AWS API (HTTPS)",
+          "description": "The ingestion Lambda sends a message to the new-ingestion-sqs queue, likely containing information about data to be processed. This traffic is routed through a VPC Endpoint."
+        },
+        {
+          "source": "Amazon SQS (new-ingestion-sqs)",
+          "target": "AWS Lambda (data-extract-service)",
+          "connection_type": "api",
+          "protocol": "AWS API (HTTPS)",
+          "description": "The data-extract-service Lambda is triggered by messages appearing in the new-ingestion-sqs queue."
+        },
+        {
+          "source": "AWS Lambda (data-extract-service)",
+          "target": "Amazon S3 (extract-data-store)",
+          "connection_type": "data",
+          "protocol": "AWS API (HTTPS)",
+          "description": "The extract Lambda processes the message and stores resulting data/files in the S3 bucket. This traffic is routed through a VPC Gateway Endpoint."
+        },
+        {
+          "source": "AWS Lambda (data-extract-service)",
+          "target": "Amazon SQS (new-chunk-sqs)",
+          "connection_type": "data",
+          "protocol": "AWS API (HTTPS)",
+          "description": "After storing data in S3, the extract Lambda sends a message to the new-chunk-sqs queue to trigger the next processing step."
+        },
+        {
+          "source": "Amazon SQS (new-chunk-sqs)",
+          "target": "AWS Lambda (data-chunk-service)",
+          "connection_type": "api",
+          "protocol": "AWS API (HTTPS)",
+          "description": "The data-chunk-service Lambda is triggered by messages from the new-chunk-sqs queue."
+        },
+        {
+          "source": "AWS Lambda (data-chunk-service)",
+          "target": "Amazon S3 (extract-data-store)",
+          "connection_type": "data",
+          "protocol": "AWS API (HTTPS)",
+          "description": "The chunk service reads the object from S3 referenced in the SQS message to perform chunking."
+        },
+        {
+          "source": "AWS Lambda (data-chunk-service)",
+          "target": "Amazon DynamoDB (data-chunk-db)",
+          "connection_type": "data",
+          "protocol": "AWS API (HTTPS)",
+          "description": "The chunk service writes metadata about the processed chunks into the DynamoDB table. This traffic is routed through a VPC Gateway Endpoint."
+        }
+      ],
+      "network_architecture": {
+        "vpc_count": 1,
+        "subnet_types": [
+          "private"
+        ],
+        "availability_zones": 1,
+        "load_balancers": [],
+        "security_groups": [
+          "sg-endpoint",
+          "lambda-sg (inferred)"
+        ]
+      },
+      "terraform_requirements": {
+        "provider_version": "~> 5.0",
+        "required_variables": [
+          "region",
+          "environment",
+          "project_name"
+        ],
+        "resource_estimates": {
+          "ec2_instances": 0,
+          "rds_instances": 0,
+          "s3_buckets": 1,
+          "lambda_functions": 3,
+          "sqs_queues": 2,
+          "dynamodb_tables": 1,
+          "iam_roles": 2,
+          "vpc_endpoints": 3,
+          "eventbridge_rules": 1
+        }
+      },
+      "security_recommendations": [
+        "Enable server-side encryption (SSE) for the S3 bucket, SQS queues, and DynamoDB table.",
+        "Refine IAM roles to adhere strictly to the principle of least privilege. Create separate roles for each Lambda function instead of sharing one.",
+        "Configure Lambda security group egress rules to only allow traffic to the required VPC endpoints on necessary ports.",
+        "Configure the VPC endpoint security group (`sg-endpoint`) to only accept inbound traffic from the Lambda functions' security group.",
+        "Enable AWS CloudTrail for auditing API calls and VPC Flow Logs for monitoring network traffic.",
+        "Implement Dead-Letter Queues (DLQs) for the SQS queues to handle message processing failures gracefully."
+      ]
+    },
+    "confidence_scores": {
+      "service_identification": 80,
+      "data_flow_mapping": 100,
+      "network_architecture": 100,
+      "overall": 93.33333333333333
+    },
+    "raw_response": "```json\n{\n    \"aws_services\": {\n        \"compute\": [\n            \"AWS Lambda\"\n        ],\n        \"storage\": [\n            \"Amazon S3\"\n        ],\n        \"networking\": [\n            \"Amazon VPC\",\n            \"VPC Endpoints\"\n        ],\n        \"databases\": [\n            \"Amazon DynamoDB\"\n        ],\n        \"analytics\": [],\n        \"security\": [\n            \"AWS IAM\"\n        ],\n        \"other\": [\n            \"Amazon SQS\",\n            \"Amazon EventBridge\"\n        ]\n    },\n    \"data_flow\": [\n        {\n            \"source\": \"Amazon EventBridge (rag-generation)\",\n            \"target\": \"AWS Lambda (data-ingestion-service)\",\n            \"connection_type\": \"api\",\n            \"protocol\": \"AWS API\",\n            \"description\": \"An event from EventBridge triggers the data-ingestion-service Lambda function to start the workflow.\"\n        },\n        {\n            \"source\": \"AWS Lambda (data-ingestion-service)\",\n            \"target\": \"Amazon SQS (new-ingestion-sqs)\",\n            \"connection_type\": \"data\",\n            \"protocol\": \"AWS API (HTTPS)\",\n            \"description\": \"The ingestion Lambda sends a message to the new-ingestion-sqs queue, likely containing information about data to be processed. This traffic is routed through a VPC Endpoint.\"\n        },\n        {\n            \"source\": \"Amazon SQS (new-ingestion-sqs)\",\n            \"target\": \"AWS Lambda (data-extract-service)\",\n            \"connection_type\": \"api\",\n            \"protocol\": \"AWS API (HTTPS)\",\n            \"description\": \"The data-extract-service Lambda is triggered by messages appearing in the new-ingestion-sqs queue.\"\n        },\n        {\n            \"source\": \"AWS Lambda (data-extract-service)\",\n            \"target\": \"Amazon S3 (extract-data-store)\",\n            \"connection_type\": \"data\",\n            \"protocol\": \"AWS API (HTTPS)\",\n            \"description\": \"The extract Lambda processes the message and stores resulting data/files in the S3 bucket. This traffic is routed through a VPC Gateway Endpoint.\"\n        },\n        {\n            \"source\": \"AWS Lambda (data-extract-service)\",\n            \"target\": \"Amazon SQS (new-chunk-sqs)\",\n            \"connection_type\": \"data\",\n            \"protocol\": \"AWS API (HTTPS)\",\n            \"description\": \"After storing data in S3, the extract Lambda sends a message to the new-chunk-sqs queue to trigger the next processing step.\"\n        },\n        {\n            \"source\": \"Amazon SQS (new-chunk-sqs)\",\n            \"target\": \"AWS Lambda (data-chunk-service)\",\n            \"connection_type\": \"api\",\n            \"protocol\": \"AWS API (HTTPS)\",\n            \"description\": \"The data-chunk-service Lambda is triggered by messages from the new-chunk-sqs queue.\"\n        },\n        {\n            \"source\": \"AWS Lambda (data-chunk-service)\",\n            \"target\": \"Amazon S3 (extract-data-store)\",\n            \"connection_type\": \"data\",\n            \"protocol\": \"AWS API (HTTPS)\",\n            \"description\": \"The chunk service reads the object from S3 referenced in the SQS message to perform chunking.\"\n        },\n        {\n            \"source\": \"AWS Lambda (data-chunk-service)\",\n            \"target\": \"Amazon DynamoDB (data-chunk-db)\",\n            \"connection_type\": \"data\",\n            \"protocol\": \"AWS API (HTTPS)\",\n            \"description\": \"The chunk service writes metadata about the processed chunks into the DynamoDB table. This traffic is routed through a VPC Gateway Endpoint.\"\n        }\n    ],\n    \"network_architecture\": {\n        \"vpc_count\": 1,\n        \"subnet_types\": [\n            \"private\"\n        ],\n        \"availability_zones\": 1,\n        \"load_balancers\": [],\n        \"security_groups\": [\n            \"sg-endpoint\",\n            \"lambda-sg (inferred)\"\n        ]\n    },\n    \"terraform_requirements\": {\n        \"provider_version\": \"~> 5.0\",\n        \"required_variables\": [\n            \"region\",\n            \"environment\",\n            \"project_name\"\n        ],\n        \"resource_estimates\": {\n            \"ec2_instances\": 0,\n            \"rds_instances\": 0,\n            \"s3_buckets\": 1,\n            \"lambda_functions\": 3,\n            \"sqs_queues\": 2,\n            \"dynamodb_tables\": 1,\n            \"iam_roles\": 2,\n            \"vpc_endpoints\": 3,\n            \"eventbridge_rules\": 1\n        }\n    },\n    \"security_recommendations\": [\n        \"Enable server-side encryption (SSE) for the S3 bucket, SQS queues, and DynamoDB table.\",\n        \"Refine IAM roles to adhere strictly to the principle of least privilege. Create separate roles for each Lambda function instead of sharing one.\",\n        \"Configure Lambda security group egress rules to only allow traffic to the required VPC endpoints on necessary ports.\",\n        \"Configure the VPC endpoint security group (`sg-endpoint`) to only accept inbound traffic from the Lambda functions' security group.\",\n        \"Enable AWS CloudTrail for auditing API calls and VPC Flow Logs for monitoring network traffic.\",\n        \"Implement Dead-Letter Queues (DLQs) for the SQS queues to handle message processing failures gracefully.\"\n    ]\n}\n```"
+  },
+  "files_generated": [
+    "main.tf",
+    "variables.tf",
+    "outputs.tf",
+    "security.tf",
+    "data.tf"
+  ],
+  "total_lines": 1043
+}

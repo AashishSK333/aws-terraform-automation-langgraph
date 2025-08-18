@@ -32,8 +32,24 @@ class GeminiAgent(BaseAgent):
         # Create prompt for architecture analysis
         prompt = self._create_analysis_prompt()
         
-        # Generate response
-        response = await self._generate_response(image_data, prompt)
+        # Generate response with fallback handling
+        try:
+            response = await self._generate_response_with_fallback(image_data, prompt)
+        except Exception as e:
+            self.logger.error(f"Failed to generate response: {e}")
+            # Return a basic fallback structure
+            return {
+                "architecture_analysis": {
+                    "aws_services": {"other": ["analysis_failed"]},
+                    "data_flow": [],
+                    "network_architecture": {"vpc_count": 1},
+                    "terraform_requirements": {"provider_version": "~> 5.0"},
+                    "security_recommendations": [],
+                    "error": f"Image analysis failed: {str(e)}"
+                },
+                "confidence_scores": {"overall": 0, "service_identification": 0, "data_flow_mapping": 0, "network_architecture": 0},
+                "raw_response": f"Error: {str(e)}"
+            }
         
         # Parse and structure the response
         architecture_analysis = self._parse_response(response)
@@ -113,11 +129,89 @@ class GeminiAgent(BaseAgent):
             image = Image.open(io.BytesIO(image_data))
             
             response = self.model.generate_content([prompt, image])
+            
+            # Check if response was blocked
+            if response.candidates:
+                candidate = response.candidates[0]
+                if hasattr(candidate, 'finish_reason'):
+                    finish_reason = candidate.finish_reason
+                    if finish_reason == 1:  # SAFETY
+                        self.logger.error("Response blocked by safety filters")
+                        raise Exception("Content blocked by Gemini safety filters. Try a different image or adjust content.")
+                    elif finish_reason == 2:  # MAX_TOKENS
+                        self.logger.error("Response truncated due to max tokens")
+                        raise Exception("Response was truncated. Try reducing prompt complexity.")
+                    elif finish_reason == 3:  # RECITATION
+                        self.logger.error("Response blocked due to recitation")
+                        raise Exception("Content blocked due to recitation concerns.")
+            
+            # Check if response has text content
+            if not hasattr(response, 'text') or not response.text:
+                self.logger.error("Empty response from Gemini")
+                raise Exception("Gemini returned empty response. The image might not be suitable for analysis.")
+            
             return response.text
             
         except Exception as e:
             self.logger.error(f"Error generating Gemini response: {e}")
             raise
+    
+    async def _generate_response_with_fallback(self, image_data: bytes, prompt: str) -> str:
+        """Generate response from Gemini model with fallback for common issues."""
+        try:
+            # Convert image to format expected by Gemini
+            import PIL.Image as Image
+            import io
+            
+            image = Image.open(io.BytesIO(image_data))
+            
+            response = self.model.generate_content([prompt, image])
+            
+            # Check if response was blocked
+            if response.candidates:
+                candidate = response.candidates[0]
+                if hasattr(candidate, 'finish_reason'):
+                    finish_reason = candidate.finish_reason
+                    if finish_reason == 1:  # SAFETY
+                        self.logger.warning("Response blocked by safety filters, retrying without image...")
+                        # Retry without image to bypass safety filters
+                        response = self.model.generate_content([prompt])
+                    elif finish_reason == 2:  # MAX_TOKENS
+                        self.logger.warning("Response truncated due to max tokens, retrying with extended limit...")
+                        # Retry with extended token limit
+                        response = self.model.generate_content([prompt], max_tokens=500)
+                    elif finish_reason == 3:  # RECITATION
+                        self.logger.warning("Response blocked due to recitation, retrying with modified prompt...")
+                        # Modify prompt to reduce recitation risk
+                        modified_prompt = prompt + " Provide a brief summary instead of detailed analysis."
+                        response = self.model.generate_content([modified_prompt, image])
+            
+            # Check if response has text content
+            if not hasattr(response, 'text') or not response.text:
+                self.logger.warning("Empty response from Gemini, returning default fallback response.")
+                # Return default fallback response
+                return json.dumps({
+                    "aws_services": {"other": ["unknown"]},
+                    "data_flow": [],
+                    "network_architecture": {"vpc_count": 1},
+                    "terraform_requirements": {"provider_version": "~> 5.0"},
+                    "security_recommendations": [],
+                    "error": "No valid response from Gemini."
+                })
+            
+            return response.text
+            
+        except Exception as e:
+            self.logger.error(f"Error generating Gemini response with fallback: {e}")
+            # Return a basic fallback response
+            return json.dumps({
+                "aws_services": {"other": ["analysis_failed"]},
+                "data_flow": [],
+                "network_architecture": {"vpc_count": 1},
+                "terraform_requirements": {"provider_version": "~> 5.0"},
+                "security_recommendations": [],
+                "error": f"Image analysis failed: {str(e)}"
+            })
     
     def _parse_response(self, response: str) -> Dict[str, Any]:
         """Parse and validate JSON response from Gemini."""

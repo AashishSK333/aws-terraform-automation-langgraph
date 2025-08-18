@@ -70,7 +70,9 @@ class ClaudeAgent(BaseAgent):
 
         if not terraform_files:
             logger.warning("Primary JSON parsing failed; attempting legacy <file> tag parsing.")
-            terraform_files, parse_mode = self._legacy_file_tag_parse(raw_text), "legacy_file_tags"
+            # FIX: Properly handle tuple unpacking
+            terraform_files, _ = self._legacy_file_tag_parse(raw_text)
+            parse_mode = "legacy_file_tags"
 
         if not terraform_files:
             logger.error("All parsing attempts failed. Using rich deterministic skeleton set.")

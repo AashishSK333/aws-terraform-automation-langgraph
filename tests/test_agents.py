@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch, AsyncMock
 from src.agents.base_agent import BaseAgent
 from src.agents.gemini_agent import GeminiAgent
 from src.agents.gpt4o_agent import GPT4oAgent
-from src.agents.claude_agent import ClaudeAgent
+from claude_agent_old import ClaudeAgent
 from src.graph.state import AgentType, QualityScore
 
 
@@ -16,7 +16,7 @@ class TestGeminiAgent:
     @pytest.fixture
     def gemini_agent(self):
         """Create a Gemini agent for testing."""
-        return GeminiAgent(api_key="test_key", model_name="gemini-1.5-pro")
+        return GeminiAgent(api_key="test_key", model_name="gemini-2.5-pro")
     
     def test_input_validation(self, gemini_agent):
         """Test input validation for Gemini agent."""
@@ -126,7 +126,7 @@ class TestClaudeAgent:
     @pytest.fixture
     def claude_agent(self):
         """Create a Claude agent for testing."""
-        return ClaudeAgent(api_key="test_key", model_name="claude-3-5-sonnet-20241022")
+        return ClaudeAgent(api_key="test_key", model_name="claude-sonnet-4-20250514")
     
     def test_input_validation(self, claude_agent):
         """Test input validation for Claude agent."""

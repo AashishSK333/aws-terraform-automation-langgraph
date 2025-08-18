@@ -51,10 +51,10 @@ class Settings:
         self.max_retries = get_env_int("MAX_RETRIES", 3)
         
         # Model Configuration
-        self.gemini_model = get_env_var("GEMINI_MODEL", "gemini-1.5-pro")
+        self.gemini_model = get_env_var("GEMINI_MODEL", "gemini-2.5-pro")
         self.gpt4_model = get_env_var("GPT4_MODEL", "gpt-4o")
-        self.claude_model = get_env_var("CLAUDE_MODEL", "claude-3-5-sonnet-20241022")
-        
+        self.claude_model = get_env_var("CLAUDE_MODEL", "claude-sonnet-4-20250514")
+
         # Directory Configuration
         self.terraform_output_dir = get_env_var("TERRAFORM_OUTPUT_DIR", "output/terraform")
         self.logs_output_dir = get_env_var("LOGS_OUTPUT_DIR", "output/logs")

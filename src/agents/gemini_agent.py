@@ -11,7 +11,7 @@ from src.graph.state import AgentType
 class GeminiAgent(BaseAgent):
     """Gemini agent for parsing AWS architecture diagrams."""
     
-    def __init__(self, api_key: str, model_name: str = "gemini-1.5-pro"):
+    def __init__(self, api_key: str, model_name: str = "gemini-2.5-pro"):
         super().__init__(AgentType.GEMINI, api_key, model_name)
         genai.configure(api_key=api_key)
         self.model = genai.GenerativeModel(model_name)

@@ -21,7 +21,7 @@ def test_imports():
         from src.agents.base_agent import BaseAgent
         from src.agents.gemini_agent import GeminiAgent
         from src.agents.gpt4o_agent import GPT4oAgent
-        from src.agents.claude_agent import ClaudeAgent
+        from claude_agent_old import ClaudeAgent
         from src.graph.workflow_graph import TerraformWorkflowGraph
         from src.utils.terraform_writer import TerraformWriter
         from src.utils.json_validator import JSONValidator

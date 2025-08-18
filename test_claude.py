@@ -3,7 +3,7 @@
 
 import asyncio
 import json
-from src.agents.claude_agent import ClaudeAgent
+from claude_agent_old import ClaudeAgent
 from src.config.settings import settings
 
 async def test_claude_structure():

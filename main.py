@@ -4,12 +4,17 @@ Converts AWS architecture diagrams to Terraform Infrastructure as Code.
 
 import asyncio
 import sys
+import importlib
 from pathlib import Path
 from typing import Optional
 
 from src.config.settings import settings
 from src.graph.workflow_graph import TerraformWorkflowGraph
 from src.utils.logging_utils import setup_logging, WorkflowLogger
+
+# Force reload the claude_agent module
+if 'src.agents.claude_agent' in sys.modules:
+    importlib.reload(sys.modules['src.agents.claude_agent'])
 
 
 def validate_image_path(image_path: str) -> bool:

@@ -53,6 +53,7 @@ Thumbs.db
 .terraform.lock.hcl
 terraform.log
 
+
 # AWS
 .aws/
 credentials
@@ -60,6 +61,7 @@ credentials
 # Logs (keep structure but ignore content)
 output/logs/*.md
 output/logs/*.json
+output/*
 !output/logs/.gitkeep
 
 # Temporary files

@@ -9,7 +9,6 @@ from src.graph.state import AgentResult, AgentType
 
 logger = logging.getLogger(__name__)
 
-
 class BaseAgent(ABC):
     """Abstract base class for all agents in the A2A Framework."""
     
